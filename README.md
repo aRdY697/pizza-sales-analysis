@@ -1,42 +1,98 @@
-# pizza-sales-analysis
-End-to-end 2015 Pizza Sales Analysis using Python, SQL Server, Excel, and Tableau
 # Pizza Sales Analysis (2015)
 
-End-to-end analysis of a full year of pizzeria point-of-sale data (48,620 line items across 21,350 orders in 2015) to evaluate demand patterns, category and size performance, and menu winners vs. underperformers.
+An end-to-end analysis of one year of orders from a pizza restaurant. I cleaned and explored the data in Python, checked every number with SQL Server queries, and built a two-page Tableau dashboard.
 
-## Tools Used
-- **Python (Pandas, Matplotlib):** Data audit, cleaning, date/type standardization, and exploratory charts
-- **MS SQL Server 2025 Express (SSMS):** KPI reconciliation across 18 T-SQL queries
-- **Microsoft Excel:** Native-date workbook preparation for Tableau connectivity
-- **Tableau Public:** Interactive two-view executive dashboard
+**Headline numbers:** $817,860 revenue, 21,350 orders, 49,574 pizzas sold, $38.31 average order value, 2.32 pizzas per order.
 
-## Key Metrics (2015)
-| Metric | Value |
-| :--- | ---: |
-| Total Revenue | $817,860.05 |
-| Total Orders | 21,350 |
-| Total Pizzas Sold | 49,574 |
-| Average Order Value (AOV) | $38.31 |
-| Average Pizzas per Order | 2.32 |
+## Questions I wanted to answer
 
-## Key Findings
-- **Peak Hours & Days:** Lunch (12–1 PM: 13,189 pizzas) and dinner (5–6 PM: 10,628 pizzas) account for 48.0% of total volume. Friday is the busiest day (3,538 orders) and Sunday is the slowest (2,624 orders).
-- **Weekly Trend:** Full-week volume averages ~420 orders and peaks in ISO Week 48 (491 orders, Thanksgiving week). Weeks 1 and 53 are partial 4-day calendar weeks.
-- **Category & Size Mix:** Classic leads revenue ($220,053.10; 26.91%), followed by Supreme (25.46%), Chicken (23.96%), and Veggie (23.68%). Large (L) generates 45.89% of revenue, while XL (1.72%) and XXL (0.12%, 28 units) contribute minimal sales.
-- **Menu Performance:** The Thai Chicken Pizza leads revenue ($43,434.25), while The Classic Deluxe Pizza leads quantity (2,453) and distinct orders (2,329). The Brie Carre Pizza ranks last across all three metrics ($11,588.50; 490 pizzas; 480 orders).
+1. How big is the business (revenue, orders, pizzas sold, average order value)?
+2. Which categories and sizes earn the most?
+3. When is the shop busiest by hour, day and week?
+4. Which pizzas sell best and worst?
 
-## Dashboard Preview
-### Sales Overview (Home)
-![Home Dashboard](dashboard/home_dashboard.jpg)
+## What I found
 
-### Best & Worst Sellers
-![Best and Worst Sellers Dashboard](dashboard/best_dashboard.jpg)
+- **Categories are close.** Classic leads with 26.9% of sales, then Supreme (25.5%), Chicken (24.0%) and Veggie (23.7%).
+- **Size matters more.** Large pizzas bring in 45.9% of revenue and medium 30.5%. XL and XXL together are under 2%.
+- **Two rushes.** Lunch (12 to 2 PM) and early evening (5 to 7 PM) carry most of the sales.
+- **Friday is the busiest day** (3,538 orders) and Sunday the quietest (2,624).
+- **Week 48 (Thanksgiving week) peaks** at 491 orders. Weeks 1 and 53 look low only because they are partial weeks.
+- **The Thai Chicken Pizza earns the most** ($43.4K). **The Brie Carre Pizza is last** on revenue, quantity and orders.
 
-> **Interactive Tableau Dashboard:** [Add your Tableau Public link here]
+## Data
 
-## Project Structure
-- `data/` — Raw POS export (`pizza_sales.csv`) and cleaned outputs (`pizza_sales_clean.csv`, `pizza_sales_clean.xlsx`)
-- `notebooks/` — Python cleaning and EDA notebook (`pizza_sales_eda.ipynb`)
-- `sql/` — 18 T-SQL verification queries (`pizza_sales_analysis.sql`)
-- `dashboard/` — Tableau Public dashboard screenshots
-- `reports/` — Full project report (`pizza_sales_project_report_final.pdf`) and SQL query output report (`pizza_sales_sql_report.pdf`)
+Source file: `pizza_sales.csv` with 48,620 rows and 12 columns, one row per pizza line in an order.
+
+Cleaning done in the notebook:
+
+- Checked for missing values and duplicates (none) and confirmed `quantity * unit_price = total_price` on every row.
+- Standardised column names and converted `pizza_id`, `order_id` and `quantity` from float to integer.
+- Fixed mixed date separators in `order_date` and parsed with `dayfirst=True`.
+- Added `order_hour`, `day_name` and ISO `week`.
+
+The cleaned file is `pizza_sales_clean` (15 columns, same 48,620 rows).
+
+## Project structure
+
+```
+pizza-sales-analysis/
+|-- data/
+|   |-- pizza_sales.csv
+|   |-- pizza_sales_clean.csv
+|   `-- pizza_sales_clean.xlsx
+|-- notebooks/
+|   `-- pizza_sales_eda.ipynb
+|-- sql/
+|   |-- pizza_sales_analysis.sql
+|   `-- pizza_sales_sql_report.pdf
+|-- dashboard/
+|   |-- pizza_sales_dashboard.twbx
+|   |-- home_dashboard.jpg
+|   `-- best_dashboard.jpg
+|-- charts/
+|   |-- revenue_by_category.jpg
+|   |-- pizzas_sold_by_hour.jpg
+|   |-- orders_by_day.jpg
+|   `-- orders_by_week.jpg
+`-- Pizza_Sales_Project_Report.pdf
+```
+
+## Tools
+
+- Python 3 (pandas, matplotlib, openpyxl) in Jupyter
+- Microsoft SQL Server 2025 Express with SSMS (T-SQL)
+- Tableau
+
+## Dashboard preview
+
+![Dashboard page 1](dashboard/home_dashboard.jpg)
+
+![Dashboard page 2](dashboard/best_dashboard.jpg)
+
+## Challenges
+
+- The mixed date formats had to be fixed before any time-based work. Reading 05-01-2015 the wrong way round would have moved sales into the wrong months.
+- One order has several rows, so orders have to be counted with `COUNT(DISTINCT order_id)`. I kept checking until SQL and Python both gave 21,350.
+- ISO weeks 1 and 53 are partial weeks, so I labelled them rather than treating them as real drops.
+
+## Limitations
+
+- One restaurant and one year of data, so seasonality cannot be separated from one-off events.
+- No cost or customer data, so I can talk about revenue but not profit.
+- The dips in week 39 and weeks 41 to 44 show up in the data, but the data does not explain them.
+
+## Next steps
+
+- Monthly revenue view
+- Basket analysis (which pizzas are ordered together)
+- Margin analysis if cost data is available
+- Weekly order forecasting
+
+## Full report
+
+The full write-up is in [`Pizza_Sales_Project_Report.pdf`](Pizza_Sales_Project_Report.pdf).
+
+## Author
+
+GitHub: [aRdY697](https://github.com/aRdY697/)
